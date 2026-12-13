@@ -12,6 +12,8 @@ jobs:
 
  Release:
   name: Release latest on GitHub
+  permissions:
+   contents: write
   needs: Build
   runs-on: ubuntu-latest
 
