@@ -1,5 +1,5 @@
 // Reads the same gist the Spicetify Collections app syncs to (read-only).
-import { storage } from "./storage";
+import { store as storage } from "./store";
 
 export interface AlbumInfo {
 	t: string; // title
@@ -12,14 +12,20 @@ export interface Collection {
 	uri: string;
 	name: string;
 	parentUri: string;
+	/** The collection's own albums, in its saved order */
 	albumUris: string[];
 	children: Collection[];
 }
 
 const gistId = (url: string) => url.trim().split(/[/#?]/).filter(Boolean).find((p) => /^[0-9a-f]{20,}$/i.test(p)) ?? url.trim();
 
+const authHeaders = (): Record<string, string> => (storage.token ? { Authorization: `token ${storage.token}` } : {});
+
 export async function fetchGist(): Promise<void> {
-	const res = await fetch(`https://api.github.com/gists/${gistId(storage.gistUrl)}`, { headers: { Accept: "application/vnd.github+json" } });
+	const res = await fetch(`https://api.github.com/gists/${gistId(storage.gistUrl)}`, {
+		headers: { Accept: "application/vnd.github+json", ...authHeaders() },
+		cache: "no-store",
+	});
 	if (!res.ok) throw new Error(`Gist ${res.status} ${res.statusText}`);
 	const gist = await res.json();
 	const file = gist.files?.[storage.filename];
@@ -31,6 +37,31 @@ export async function fetchGist(): Promise<void> {
 		albums: await read(gist.files?.["albums.json"]),
 		fetchedAt: new Date().toISOString(),
 	};
+}
+
+/**
+ * Rewrites one collection's album list in the gist, keeping every other field and collection exactly
+ * as stored, so the Spicetify app's three-way merge sees a normal edit.
+ */
+export async function saveCollectionItems(uri: string, items: string[]): Promise<void> {
+	if (!storage.token) throw new Error("Add a GitHub token (gist scope) in the Collections settings to edit.");
+	await fetchGist(); // edit the latest version, not a stale one
+	const list = JSON.parse(storage.cache?.collections || "[]");
+	const target = (Array.isArray(list) ? list : []).find((c: { uri?: string; name?: string }) => String(c.uri ?? c.name) === uri);
+	if (!target) throw new Error("Collection not found in the gist");
+	const own = new Set(items);
+	// Keep local files and anything this plugin doesn't show, in their place at the end
+	const key = Array.isArray(target.items) ? "items" : Array.isArray(target.uris) ? "uris" : "items";
+	const others = (target[key] ?? []).filter((u: unknown) => typeof u !== "string" || (!u.startsWith("spotify:album:") && !own.has(u)));
+	target[key] = [...items, ...others];
+	const content = JSON.stringify(list);
+	const res = await fetch(`https://api.github.com/gists/${gistId(storage.gistUrl)}`, {
+		method: "PATCH",
+		headers: { Accept: "application/vnd.github+json", "Content-Type": "application/json", ...authHeaders() },
+		body: JSON.stringify({ files: { [storage.filename]: { content } } }),
+	});
+	if (!res.ok) throw new Error(`Saving failed: ${res.status} ${res.statusText}`);
+	if (storage.cache) storage.cache = { ...storage.cache, collections: content };
 }
 
 const isAlbum = (v: unknown): v is string => typeof v === "string" && v.startsWith("spotify:album:");
@@ -104,3 +135,5 @@ export function deepAlbums(c: Collection, out: string[] = [], seen = new Set<str
 	c.children.forEach((k) => deepAlbums(k, out, seen));
 	return out;
 }
+
+export const flattenCollections = (cols: Collection[]): Collection[] => cols.flatMap((c) => [c, ...flattenCollections(c.children)]);

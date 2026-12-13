@@ -1,33 +1,34 @@
-import { LunaButtonSetting, LunaSettings, LunaTextSetting } from "@luna/ui";
+import { LunaButtonSetting, LunaSecureTextSetting, LunaSettings, LunaTextSetting } from "@luna/ui";
 import React from "react";
 
-import { storage } from "./storage";
+import { store } from "../../../shared/store";
 
 export const Settings = () => {
-	const [gistUrl, setGistUrl] = React.useState(storage.gistUrl);
-	const [filename, setFilename] = React.useState(storage.filename);
+	const [gistUrl, setGistUrl] = React.useState(store.gistUrl);
+	const [token, setToken] = React.useState(store.token);
 	return (
 		<LunaSettings>
 			<LunaTextSetting
 				title="Gist"
 				desc="The gist your Spicetify Collections app syncs to"
 				value={gistUrl}
-				onChange={(e: React.ChangeEvent<HTMLInputElement>) => setGistUrl((storage.gistUrl = e.target.value))}
+				onChange={(e: React.ChangeEvent<HTMLInputElement>) => setGistUrl((store.gistUrl = e.target.value))}
 			/>
-			<LunaTextSetting
-				title="File name"
-				desc="Collections file inside the gist (default: collections.json)"
-				value={filename}
-				onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFilename((storage.filename = e.target.value))}
+			<LunaSecureTextSetting
+				title="GitHub token"
+				desc="Classic token with only the 'gist' scope. Needed to reorder and remove albums; browsing works without it."
+				value={token}
+				onChange={(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setToken((store.token = e.target.value.trim()))}
 			/>
 			<LunaButtonSetting
-				title="Forget TIDAL matches"
-				desc="Match every album again on the next visit"
+				title="Match albums again"
+				desc="Forget all TIDAL matches and look every album up again"
 				onClick={() => {
-					storage.matches = {};
-					storage.misses = {};
+					store.matches = {};
+					store.covers = {};
+					store.misses = {};
 				}}
-				children="Reset"
+				children="Reset matches"
 			/>
 		</LunaSettings>
 	);
