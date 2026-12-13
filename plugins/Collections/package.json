@@ -1,0 +1,7 @@
+{
+	"name": "@idyllwilde/collections",
+	"description": "Your Spotify album Collections (synced through your GitHub gist) inside TIDAL: browse the folder tree, open or play each album on TIDAL. Profile menu → \"Collections\", or Ctrl+Shift+O.",
+	"author": { "name": "Idyllwilde", "url": "https://github.com/Idyllwilde" },
+	"main": "./src/index.tsx",
+	"type": "module"
+}

@@ -1,0 +1,22 @@
+.idc-page { display: flex; height: 100%; min-height: calc(100vh - 160px); color: var(--wave-color-solid-base-brightest, #fff); }
+.idc-side { width: 260px; flex: none; overflow-y: auto; border-right: 1px solid rgba(255,255,255,0.08); padding: 16px 0; }
+.idc-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 18px; padding: 0 12px 12px; }
+.idc-refresh { background: none; border: none; color: inherit; cursor: pointer; font-size: 16px; opacity: 0.7; }
+.idc-refresh:hover { opacity: 1; }
+.idc-node { display: flex; justify-content: space-between; gap: 8px; padding: 6px 12px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 4px; margin: 0 6px; }
+.idc-node:hover { background: rgba(255,255,255,0.06); }
+.idc-active { background: rgba(255,255,255,0.12); font-weight: 600; }
+.idc-count { opacity: 0.5; font-size: 12px; }
+.idc-error { color: #ff8a80; padding: 0 12px 8px; font-size: 13px; }
+.idc-main { flex: 1; overflow-y: auto; padding: 24px 32px; }
+.idc-h1 { font-size: 32px; font-weight: 700; margin: 0 0 4px; }
+.idc-meta { opacity: 0.6; margin-bottom: 20px; font-size: 14px; }
+.idc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 20px; }
+.idc-card { cursor: pointer; min-width: 0; }
+.idc-missing { opacity: 0.4; cursor: default; }
+.idc-cover { position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden; background: rgba(255,255,255,0.05); }
+.idc-cover img, .idc-noimg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.idc-play { position: absolute; right: 8px; bottom: 8px; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #000; font-size: 16px; cursor: pointer; opacity: 0; transition: opacity 0.15s; }
+.idc-card:hover .idc-play { opacity: 1; }
+.idc-title { margin-top: 8px; font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.idc-sub { opacity: 0.6; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -1,0 +1,7 @@
+{
+	"name": "@idyllwilde/lucky-lp",
+	"description": "Plays a random album from your TIDAL collection, like the LuckyLP Spicetify extension. Use the profile menu (\"Lucky LP\") or Ctrl+Shift+L.",
+	"author": { "name": "Idyllwilde", "url": "https://github.com/Idyllwilde" },
+	"main": "./src/index.ts",
+	"type": "module"
+}
